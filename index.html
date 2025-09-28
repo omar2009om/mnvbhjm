@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة Go التعليمية</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- مكتبة مشغل PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(50, 50, 93, 0.1), 0 3px 6px rgba(0, 0, 0, 0.08);
+        }
+        
+        .lesson-card {
+            transition: all 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .lesson-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .code-input {
+            letter-spacing: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating { 
+            animation-name: floating;
+            animation-duration: 3s;
+            animation-iteration-count: infinite;
+            animation-timing-function: ease-in-out;
+        }
+        
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        
+        .free-badge {
+            background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
+        }
+        
+        .paid-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .support-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 10px 25px rgba(238, 90, 36, 0.3);
+            z-index: 1000;
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        
+        .support-btn:hover {
+            animation: none;
+            transform: scale(1.1);
+        }
+        
+        .search-bar {
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+        }
+        
+        /* تخصيص مشغل PDF */
+        .pdf-container {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: auto;
+            background: #f8f9fa;
+        }
+        
+        .pdf-canvas {
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pdf-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            background: #edf2f7;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .pdf-controls button {
+            margin: 0 5px;
+            padding: 5px 10px;
+            background: #4361ee;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pdf-controls button:hover {
+            background: #3a56d4;
+        }
+        
+        .pdf-controls span {
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        
+        /* تخصيص مشغل الفيديو والصوت */
+        .media-player {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .video-player {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .audio-player {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- زر الدعم الكبير المتحرك -->
+    <div class="support-btn" id="supportBtn">
+        <i class="fas fa-question"></i>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-lg py-4 sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg mr-3">
+                    <i class="fas fa-graduation-cap text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-indigo-700">منصة Go التعليمية</h1>
+            </div>
+            
+            <div class="flex items-center space-x-4 space-x-reverse">
+                <button id="loginBtn" class="btn-primary px-6 py-2 rounded-full font-medium">
+                    تسجيل الدخول
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- القسم الرئيسي -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        <!-- شاشة البداية -->
+        <div id="welcomeScreen" class="text-center py-12">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6">مرحباً بكم في منصة Go التعليمية</h2>
+                <p class="text-xl text-gray-600 mb-10">منصة تعليمية متكاملة تقدم محتوى تعليمي متميز مع نظام حماية متقدم للحصص</p>
+                
+                <div class="flex flex-col md:flex-row justify-center gap-4 mb-16">
+                    <button id="showRegister" class="btn-primary px-8 py-3 rounded-full text-lg font-medium pulse-animation">
+                        إنشاء حساب جديد
+                    </button>
+                    <button id="showLogin" class="bg-white text-indigo-600 border border-indigo-600 px-8 py-3 rounded-full text-lg font-medium hover:bg-indigo-50 transition-colors">
+                        تسجيل الدخول
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                    <div class="glass-effect p-6 rounded-xl">
+                        <div class="bg-indigo-100 text-indigo-600 w-14 h-14 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-lock text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">حماية متقدمة</h3>
+                        <p class="text-gray-600">نظام حماية للحصص باستخدام أكواد فريدة لكل حصة</p>
+                    </div>
+                    
+                    <div class="glass-effect p-6 rounded-xl">
+                        <div class="bg-green-100 text-green-600 w-14 h-14 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-video text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">حصص تفاعلية</h3>
+                        <p class="text-gray-600">محاضرات فيديو وملفات PDF عالية الجودة</p>
+                    </div>
+                    
+                    <div class="glass-effect p-6 rounded-xl">
+                        <div class="bg-purple-100 text-purple-600 w-14 h-14 rounded-full flex items-center justify-center mb-4 mx-auto">
+                            <i class="fas fa-headset text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">دعم فني</h3>
+                        <p class="text-gray-600">فريق دعم فني متاح على مدار الساعة لمساعدتك</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج تسجيل الدخول -->
+        <div id="loginForm" class="hidden max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="gradient-bg py-6 px-8">
+                <h2 class="text-2xl font-bold text-white text-center">تسجيل الدخول</h2>
+            </div>
+            <div class="p-8">
+                <form id="loginUserForm">
+                    <div class="mb-6">
+                        <label for="phone" class="block text-gray-700 mb-2">رقم الهاتف</label>
+                        <input type="tel" id="phone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل رقم الهاتف" required>
+                        <div id="phoneLoginError" class="text-red-500 text-sm mt-1 hidden"></div>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-gray-700 mb-2">كلمة المرور</label>
+                        <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل كلمة المرور" required>
+                        <div id="passwordLoginError" class="text-red-500 text-sm mt-1 hidden"></div>
+                    </div>
+                    <button type="submit" class="w-full btn-primary py-3 rounded-lg font-medium text-lg">تسجيل الدخول</button>
+                </form>
+                <p class="text-center mt-6 text-gray-600">
+                    ليس لديك حساب؟ 
+                    <button id="switchToRegister" class="text-indigo-600 font-medium hover:underline">إنشاء حساب جديد</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- نموذج إنشاء حساب -->
+        <div id="registerForm" class="hidden max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="gradient-bg py-6 px-8">
+                <h2 class="text-2xl font-bold text-white text-center">إنشاء حساب جديد</h2>
+            </div>
+            <div class="p-8">
+                <form id="registerUserForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="regPhone" class="block text-gray-700 mb-2">رقم الهاتف (موجود عليه واتساب)</label>
+                            <input type="tel" id="regPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="مثال: 01012345678" required>
+                            <div id="phoneError" class="text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+                        <div>
+                            <label for="parentPhone" class="block text-gray-700 mb-2">رقم ولي الأمر</label>
+                            <input type="tel" id="parentPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="مثال: 01012345678" required>
+                            <div id="parentPhoneError" class="text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+                        <div>
+                            <label for="studyYear" class="block text-gray-700 mb-2">الصف الدراسي</label>
+                            <select id="studyYear" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">اختر الصف الدراسي</option>
+                                <option value="primary1">الصف الأول الابتدائي</option>
+                                <option value="primary2">الصف الثاني الابتدائي</option>
+                                <option value="primary3">الصف الثالث الابتدائي</option>
+                                <option value="primary4">الصف الرابع الابتدائي</option>
+                                <option value="primary5">الصف الخامس الابتدائي</option>
+                                <option value="primary6">الصف السادس الابتدائي</option>
+                                <option value="prep1">الصف الأول الإعدادي</option>
+                                <option value="prep2">الصف الثاني الإعدادي</option>
+                                <option value="prep3">الصف الثالث الإعدادي</option>
+                                <option value="secondary1">الصف الأول الثانوي</option>
+                                <option value="secondary2">الصف الثاني الثانوي</option>
+                                <option value="secondary3">الصف الثالث الثانوي</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="governorate" class="block text-gray-700 mb-2">المحافظة</label>
+                            <input type="text" id="governorate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل المحافظة" required>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="school" class="block text-gray-700 mb-2">المدرسة</label>
+                            <input type="text" id="school" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل اسم المدرسة" required>
+                        </div>
+                        <div>
+                            <label for="regPassword" class="block text-gray-700 mb-2">كلمة المرور (8 أحرف/أرقام على الأقل)</label>
+                            <input type="password" id="regPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أنشئ كلمة مرور قوية" required minlength="8">
+                            <div id="passwordError" class="text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+                        <div>
+                            <label for="confirmPassword" class="block text-gray-700 mb-2">تأكيد كلمة المرور</label>
+                            <input type="password" id="confirmPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أعد إدخال كلمة المرور" required>
+                            <div id="confirmPasswordError" class="text-red-500 text-sm mt-1 hidden"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full mt-6 btn-primary py-3 rounded-lg font-medium text-lg">إنشاء الحساب</button>
+                </form>
+                <p class="text-center mt-6 text-gray-600">
+                    لديك حساب بالفعل؟ 
+                    <button id="switchToLogin" class="text-indigo-600 font-medium hover:underline">تسجيل الدخول</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- لوحة تحكم الطالب -->
+        <div id="studentDashboard" class="hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">لوحة الطالب</h2>
+                <button id="logoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                    تسجيل الخروج
+                </button>
+            </div>
+            
+            <!-- شريط البحث -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">بحث في الحصص والملفات</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input type="text" id="searchInput" class="flex-grow search-bar px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="ابحث عن الحصص والملفات...">
+                    <button id="searchBtn" class="btn-primary px-6 py-3 rounded-lg font-medium">بحث</button>
+                </div>
+            </div>
+            
+            <!-- قسم فتح الحصص بالأكواد -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">فتح حصة جديدة</h3>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input type="text" id="lessonCode" class="flex-grow code-input px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل كود فتح الحصة" maxlength="15">
+                    <button id="openLessonBtn" class="btn-primary px-6 py-3 rounded-lg font-medium">فتح الحصة</button>
+                </div>
+            </div>
+            
+            <!-- عرض جميع الحصص المتاحة -->
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">جميع الحصص المتاحة</h3>
+                <div id="allLessons" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- جميع الحصص تظهر هنا -->
+                </div>
+            </div>
+            
+            <!-- الحصص المفتوحة -->
+            <div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">الحصص المفتوحة</h3>
+                <div id="studentLessons" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- الحصص المفتوحة تظهر هنا -->
+                </div>
+            </div>
+        </div>
+
+        <!-- لوحة تحكم المشرف -->
+        <div id="adminDashboard" class="hidden">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">لوحة تحكم المشرف</h2>
+                <button id="adminLogoutBtn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                    تسجيل الخروج
+                </button>
+            </div>
+            
+            <!-- إحصائيات المنصة -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg mr-4">
+                            <i class="fas fa-users text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">إجمالي الطلاب</p>
+                            <p class="text-2xl font-bold text-gray-800" id="totalStudents">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-green-100 text-green-600 p-3 rounded-lg mr-4">
+                            <i class="fas fa-book text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">إجمالي الحصص</p>
+                            <p class="text-2xl font-bold text-gray-800" id="totalLessons">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-lg mr-4">
+                            <i class="fas fa-key text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">الأكواد المستخدمة</p>
+                            <p class="text-2xl font-bold text-gray-800" id="usedCodes">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="flex items-center">
+                        <div class="bg-purple-100 text-purple-600 p-3 rounded-lg mr-4">
+                            <i class="fas fa-play-circle text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 text-sm">الحصص المفتوحة</p>
+                            <p class="text-2xl font-bold text-gray-800" id="openedLessons">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- إضافة مستخدم جديد -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">إضافة مستخدم جديد</h3>
+                <form id="addUserForm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="newUserPhone" class="block text-gray-700 mb-2">رقم الهاتف</label>
+                            <input type="tel" id="newUserPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="مثال: 01012345678" required>
+                        </div>
+                        <div>
+                            <label for="newUserParentPhone" class="block text-gray-700 mb-2">رقم ولي الأمر</label>
+                            <input type="tel" id="newUserParentPhone" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="مثال: 01012345678" required>
+                        </div>
+                        <div>
+                            <label for="newUserStudyYear" class="block text-gray-700 mb-2">الصف الدراسي</label>
+                            <select id="newUserStudyYear" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">اختر الصف الدراسي</option>
+                                <option value="primary1">الصف الأول الابتدائي</option>
+                                <option value="primary2">الصف الثاني الابتدائي</option>
+                                <option value="primary3">الصف الثالث الابتدائي</option>
+                                <option value="primary4">الصف الرابع الابتدائي</option>
+                                <option value="primary5">الصف الخامس الابتدائي</option>
+                                <option value="primary6">الصف السادس الابتدائي</option>
+                                <option value="prep1">الصف الأول الإعدادي</option>
+                                <option value="prep2">الصف الثاني الإعدادي</option>
+                                <option value="prep3">الصف الثالث الإعدادي</option>
+                                <option value="secondary1">الصف الأول الثانوي</option>
+                                <option value="secondary2">الصف الثاني الثانوي</option>
+                                <option value="secondary3">الصف الثالث الثانوي</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="newUserGovernorate" class="block text-gray-700 mb-2">المحافظة</label>
+                            <input type="text" id="newUserGovernorate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل المحافظة" required>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="newUserSchool" class="block text-gray-700 mb-2">المدرسة</label>
+                            <input type="text" id="newUserSchool" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل اسم المدرسة" required>
+                        </div>
+                        <div>
+                            <label for="newUserPassword" class="block text-gray-700 mb-2">كلمة المرور</label>
+                            <input type="password" id="newUserPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أنشئ كلمة مرور" required minlength="8">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full mt-6 btn-primary py-3 rounded-lg font-medium">إضافة المستخدم</button>
+                </form>
+            </div>
+            
+            <!-- قائمة الطلاب -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">الطلاب المسجلين</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="py-3 px-4">الاسم</th>
+                                <th class="py-3 px-4">رقم الهاتف</th>
+                                <th class="py-3 px-4">الصف الدراسي</th>
+                                <th class="py-3 px-4">المحافظة</th>
+                                <th class="py-3 px-4">الحصص المفتوحة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable">
+                            <!-- بيانات الطلاب تظهر هنا -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">إضافة حصة جديدة</h3>
+                    <form id="addLessonForm">
+                        <div class="mb-4">
+                            <label for="lessonTitle" class="block text-gray-700 mb-2">عنوان الحصة</label>
+                            <input type="text" id="lessonTitle" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل عنوان الحصة" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="lessonType" class="block text-gray-700 mb-2">نوع المحتوى</label>
+                            <select id="lessonType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">اختر نوع المحتوى</option>
+                                <option value="youtube">رابط يوتيوب</option>
+                                <option value="video">فيديو (MP4)</option>
+                                <option value="audio">صوت (MP3)</option>
+                                <option value="pdf">ملف PDF</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="lessonCategory" class="block text-gray-700 mb-2">التصنيف</label>
+                            <select id="lessonCategory" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">اختر التصنيف</option>
+                                <option value="course">كورس</option>
+                                <option value="yearly">سنوي</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="targetYear" class="block text-gray-700 mb-2">الصف المستهدف</label>
+                            <select id="targetYear" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">جميع الصفوف</option>
+                                <option value="primary1">الصف الأول الابتدائي</option>
+                                <option value="primary2">الصف الثاني الابتدائي</option>
+                                <option value="primary3">الصف الثالث الابتدائي</option>
+                                <option value="primary4">الصف الرابع الابتدائي</option>
+                                <option value="primary5">الصف الخامس الابتدائي</option>
+                                <option value="primary6">الصف السادس الابتدائي</option>
+                                <option value="prep1">الصف الأول الإعدادي</option>
+                                <option value="prep2">الصف الثاني الإعدادي</option>
+                                <option value="prep3">الصف الثالث الإعدادي</option>
+                                <option value="secondary1">الصف الأول الثانوي</option>
+                                <option value="secondary2">الصف الثاني الثانوي</option>
+                                <option value="secondary3">الصف الثالث الثانوي</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="isFree" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <label for="isFree" class="mr-2 block text-sm text-gray-700">حصة مجانية (تفتح بدون كود)</label>
+                            </div>
+                        </div>
+                        <div class="mb-4" id="youtubeUrlField" style="display: none;">
+                            <label for="youtubeUrl" class="block text-gray-700 mb-2">رابط اليوتيوب</label>
+                            <input type="url" id="youtubeUrl" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل رابط فيديو اليوتيوب">
+                        </div>
+                        <div class="mb-4" id="videoFileField" style="display: none;">
+                            <label for="videoFile" class="block text-gray-700 mb-2">رفع فيديو (MP4)</label>
+                            <input type="file" id="videoFile" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" accept=".mp4,.mov,.avi">
+                        </div>
+                        <div class="mb-4" id="audioFileField" style="display: none;">
+                            <label for="audioFile" class="block text-gray-700 mb-2">رفع تسجيل صوتي (MP3)</label>
+                            <input type="file" id="audioFile" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" accept=".mp3,.wav,.ogg">
+                        </div>
+                        <div class="mb-4" id="pdfFileField" style="display: none;">
+                            <label for="pdfFile" class="block text-gray-700 mb-2">ملف PDF</label>
+                            <input type="file" id="pdfFile" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" accept=".pdf">
+                        </div>
+                        <button type="submit" class="w-full btn-primary py-3 rounded-lg font-medium">إضافة الحصة</button>
+                    </form>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">توليد أكواد الحصص</h3>
+                    <form id="generateCodeForm">
+                        <div class="mb-4">
+                            <label for="lessonSelect" class="block text-gray-700 mb-2">اختر الحصة</label>
+                            <select id="lessonSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">اختر الحصة</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label for="customCode" class="block text-gray-700 mb-2">الكود المخصص (اختياري)</label>
+                            <input type="text" id="customCode" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="أدخل كود مكون من 15 حرف/رقم" maxlength="15">
+                        </div>
+                        <button type="submit" class="w-full btn-primary py-3 rounded-lg font-medium">توليد الكود</button>
+                    </form>
+                    
+                    <div class="mt-6">
+                        <h4 class="text-lg font-bold text-gray-800 mb-3">الأكواد المتاحة</h4>
+                        <div id="availableCodes" class="space-y-3 max-h-60 overflow-y-auto">
+                            <!-- الأكواد تظهر هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">الحصص المضافة</h3>
+                <div id="adminLessons" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- الحصص تظهر هنا -->
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة الحصة -->
+        <div id="lessonView" class="hidden fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+                <div class="flex justify-between items-center p-4 border-b">
+                    <h3 id="lessonViewTitle" class="text-xl font-bold text-gray-800">عنوان الحصة</h3>
+                    <button id="closeLessonBtn" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div class="p-4 h-full overflow-y-auto">
+                    <div id="youtubePlayer" class="hidden media-player">
+                        <!-- مشغل اليوتيوب -->
+                    </div>
+                    <div id="videoPlayer" class="hidden media-player">
+                        <!-- مشغل الفيديو -->
+                    </div>
+                    <div id="audioPlayer" class="hidden media-player">
+                        <!-- مشغل الصوت -->
+                    </div>
+                    <div id="pdfViewer" class="hidden media-player">
+                        <!-- عارض PDF -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة الدعم والاتصال -->
+        <div id="supportModal" class="hidden fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl w-full max-w-md">
+                <div class="gradient-bg py-4 px-6 rounded-t-2xl">
+                    <h3 class="text-xl font-bold text-white text-center">الدعم الفني والاتصال</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-700 mb-6 text-center">للاستفسارات والدعم الفني، يمكنك التواصل معنا عبر:</p>
+                    
+                    <div class="space-y-4">
+                        <a href="https://wa.me/201272429922" target="_blank" class="flex items-center justify-center gap-3 bg-green-500 hover:bg-green-600 text-white py-3 px-4 rounded-lg transition-colors">
+                            <i class="fab fa-whatsapp text-xl"></i>
+                            <span>واتساب: 01272429922</span>
+                        </a>
+                        
+                        <a href="https://t.me/01272429922" target="_blank" class="flex items-center justify-center gap-3 bg-blue-500 hover:bg-blue-600 text-white py-3 px-4 rounded-lg transition-colors">
+                            <i class="fab fa-telegram text-xl"></i>
+                            <span>تليجرام: 01272429922</span>
+                        </a>
+                        
+                        <a href="https://www.facebook.com/share/172zmBGxAL/" target="_blank" class="flex items-center justify-center gap-3 bg-indigo-500 hover:bg-indigo-600 text-white py-3 px-4 rounded-lg transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                            <span>فيسبوك</span>
+                        </a>
+                        
+                        <a href="https://www.instagram.com/_omar_2009_9_?igsh=NGNhMDh5dDdvOWRm" target="_blank" class="flex items-center justify-center gap-3 bg-pink-500 hover:bg-pink-600 text-white py-3 px-4 rounded-lg transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                            <span>انستجرام</span>
+                        </a>
+                        
+                        <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded">
+                            <p class="text-yellow-700 font-medium">لشراء الأكواد:</p>
+                            <p class="text-yellow-700 mt-1">التحويل على: 01006537060</p>
+                            <p class="text-yellow-700 mt-1">إرسال تأكيد التحويل على واتساب أو تليجرام</p>
+                        </div>
+                    </div>
+                    
+                    <button id="closeSupportBtn" class="w-full mt-6 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-medium transition-colors">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- التذييل -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-600 text-white p-2 rounded-lg mr-3">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h2 class="text-xl font-bold">منصة Go التعليمية</h2>
+                    </div>
+                    <p class="mt-2 text-gray-400">منصة تعليمية متكاملة تقدم محتوى تعليمي متميز</p>
+                    <p class="mt-1 text-gray-400 text-sm">صممت بواسطة عمر محمد إبراهيم</p>
+                </div>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <a href="https://www.facebook.com/share/172zmBGxAL/" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-facebook-f text-xl"></i>
+                    </a>
+                    <a href="https://www.instagram.com/_omar_2009_9_?igsh=NGNhMDh5dDdvOWRm" target="_blank" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>جميع الحقوق محفوظة &copy; 2023 منصة Go التعليمية</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // بيانات التطبيق
+        const appData = {
+            currentUser: null,
+            students: JSON.parse(localStorage.getItem('students')) || [
+                {
+                    id: 1,
+                    phone: "01012345678",
+                    parentPhone: "01087654321",
+                    studyYear: "الصف الأول الثانوي",
+                    governorate: "القاهرة",
+                    school: "مدرسة النصر الثانوية",
+                    openedLessons: 3,
+                    password: "password123"
+                },
+                {
+                    id: 2,
+                    phone: "01023456789",
+                    parentPhone: "01098765432",
+                    studyYear: "الصف الثاني الثانوي",
+                    governorate: "الجيزة",
+                    school: "مدرسة المستقبل الثانوية",
+                    openedLessons: 5,
+                    password: "password123"
+                },
+                {
+                    id: 3,
+                    phone: "01034567890",
+                    parentPhone: "01009876543",
+                    studyYear: "الصف الثالث الثانوي",
+                    governorate: "الإسكندرية",
+                    school: "مدرسة الأمل الثانوية",
+                    openedLessons: 2,
+                    password: "password123"
+                }
+            ],
+            lessons: JSON.parse(localStorage.getItem('lessons')) || [
+                {
+                    id: 1,
+                    title: "الرياضيات - الجبر",
+                    type: "youtube",
+                    content: "dQw4w9WgXcQ", // كود فيديو اليوتيوب فقط
+                    isFree: false,
+                    category: "course",
+                    targetYear: "secondary1",
+                    codes: ["MATH2023CODE001", "MATH2023CODE002"]
+                },
+                {
+                    id: 2,
+                    title: "الفيزياء - الميكانيكا",
+                    type: "pdf",
+                    content: "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                    isFree: true,
+                    category: "yearly",
+                    targetYear: "secondary2",
+                    codes: []
+                },
+                {
+                    id: 3,
+                    title: "الكيمياء - التفاعلات",
+                    type: "video",
+                    content: "https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4",
+                    isFree: false,
+                    category: "course",
+                    targetYear: "secondary3",
+                    codes: ["CHEM2023CODE001"]
+                },
+                {
+                    id: 4,
+                    title: "الإنجليزية - القواعد",
+                    type: "audio",
+                    content: "https://sample-videos.com/zip/10/mp3/SampleAudio_0.4mb.mp3",
+                    isFree: true,
+                    category: "yearly",
+                    targetYear: "all",
+                    codes: []
+                }
+            ],
+            availableCodes: JSON.parse(localStorage.getItem('availableCodes')) || [
+                { code: "MATH2023CODE001", lessonId: 1, used: false },
+                { code: "MATH2023CODE002", lessonId: 1, used: false },
+                { code: "PHYS2023CODE001", lessonId: 2, used: false },
+                { code: "CHEM2023CODE001", lessonId: 3, used: false },
+                { code: "BIO2023CODE001", lessonId: 4, used: false },
+                { code: "ARAB2023CODE001", lessonId: 5, used: false },
+                { code: "ENG2023CODE001", lessonId: 6, used: false },
+                { code: "HIST2023CODE001", lessonId: 7, used: false },
+                { code: "GEO2023CODE001", lessonId: 8, used: false },
+                { code: "MATH2023CODE003", lessonId: 1, used: false }
+            ],
+            studentLessons: JSON.parse(localStorage.getItem('studentLessons')) || []
+        };
+
+        // حفظ البيانات في localStorage
+        function saveData() {
+            localStorage.setItem('students', JSON.stringify(appData.students));
+            localStorage.setItem('lessons', JSON.stringify(appData.lessons));
+            localStorage.setItem('availableCodes', JSON.stringify(appData.availableCodes));
+            localStorage.setItem('studentLessons', JSON.stringify(appData.studentLessons));
+        }
+
+        // متغيرات مشغل PDF
+        let pdfDoc = null;
+        let pageNum = 1;
+        let pageRendering = false;
+        let pageNumPending = null;
+        const scale = 1.5;
+
+        // عناصر DOM
+        const elements = {
+            welcomeScreen: document.getElementById('welcomeScreen'),
+            loginForm: document.getElementById('loginForm'),
+            registerForm: document.getElementById('registerForm'),
+            studentDashboard: document.getElementById('studentDashboard'),
+            adminDashboard: document.getElementById('adminDashboard'),
+            lessonView: document.getElementById('lessonView'),
+            supportModal: document.getElementById('supportModal'),
+            loginBtn: document.getElementById('loginBtn'),
+            showRegister: document.getElementById('showRegister'),
+            showLogin: document.getElementById('showLogin'),
+            switchToRegister: document.getElementById('switchToRegister'),
+            switchToLogin: document.getElementById('switchToLogin'),
+            logoutBtn: document.getElementById('logoutBtn'),
+            adminLogoutBtn: document.getElementById('adminLogoutBtn'),
+            supportBtn: document.getElementById('supportBtn'),
+            closeSupportBtn: document.getElementById('closeSupportBtn'),
+            lessonCode: document.getElementById('lessonCode'),
+            openLessonBtn: document.getElementById('openLessonBtn'),
+            studentLessons: document.getElementById('studentLessons'),
+            allLessons: document.getElementById('allLessons'),
+            adminLessons: document.getElementById('adminLessons'),
+            lessonType: document.getElementById('lessonType'),
+            youtubeUrlField: document.getElementById('youtubeUrlField'),
+            videoFileField: document.getElementById('videoFileField'),
+            audioFileField: document.getElementById('audioFileField'),
+            pdfFileField: document.getElementById('pdfFileField'),
+            lessonSelect: document.getElementById('lessonSelect'),
+            availableCodes: document.getElementById('availableCodes'),
+            lessonViewTitle: document.getElementById('lessonViewTitle'),
+            youtubePlayer: document.getElementById('youtubePlayer'),
+            videoPlayer: document.getElementById('videoPlayer'),
+            audioPlayer: document.getElementById('audioPlayer'),
+            pdfViewer: document.getElementById('pdfViewer'),
+            closeLessonBtn: document.getElementById('closeLessonBtn'),
+            totalStudents: document.getElementById('totalStudents'),
+            totalLessons: document.getElementById('totalLessons'),
+            usedCodes: document.getElementById('usedCodes'),
+            openedLessons: document.getElementById('openedLessons'),
+            studentsTable: document.getElementById('studentsTable'),
+            searchInput: document.getElementById('searchInput'),
+            searchBtn: document.getElementById('searchBtn')
+        };
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            initEventListeners();
+            renderAvailableCodes();
+            renderLessonsForAdmin();
+            updateStatistics();
+            renderStudentsTable();
+            
+            // تهيئة مكتبة PDF.js
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        });
+
+        // إعداد مستمعي الأحداث
+        function initEventListeners() {
+            // أحداث التنقل بين النماذج
+            elements.showRegister.addEventListener('click', showRegisterForm);
+            elements.showLogin.addEventListener('click', showLoginForm);
+            elements.switchToRegister.addEventListener('click', showRegisterForm);
+            elements.switchToLogin.addEventListener('click', showLoginForm);
+            
+            // أحداث تسجيل الدخول والتسجيل
+            elements.loginBtn.addEventListener('click', showLoginForm);
+            document.getElementById('loginUserForm').addEventListener('submit', loginUser);
+            document.getElementById('registerUserForm').addEventListener('submit', registerUser);
+            
+            // أحداث تسجيل الخروج
+            elements.logoutBtn.addEventListener('click', logout);
+            elements.adminLogoutBtn.addEventListener('click', logout);
+            
+            // أحداث الدعم الفني
+            elements.supportBtn.addEventListener('click', showSupportModal);
+            elements.closeSupportBtn.addEventListener('click', hideSupportModal);
+            
+            // أحداث الحصص
+            elements.openLessonBtn.addEventListener('click', openLessonWithCode);
+            elements.closeLessonBtn.addEventListener('click', hideLessonView);
+            
+            // أحداث لوحة المشرف
+            elements.lessonType.addEventListener('change', toggleLessonFields);
+            document.getElementById('addLessonForm').addEventListener('submit', addLesson);
+            document.getElementById('generateCodeForm').addEventListener('submit', generateCode);
+            document.getElementById('addUserForm').addEventListener('submit', addUser);
+            
+            // أحداث البحث
+            elements.searchBtn.addEventListener('click', performSearch);
+            elements.searchInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        // عرض نموذج التسجيل
+        function showRegisterForm() {
+            hideAllScreens();
+            elements.registerForm.classList.remove('hidden');
+        }
+
+        // عرض نموذج تسجيل الدخول
+        function showLoginForm() {
+            hideAllScreens();
+            elements.loginForm.classList.remove('hidden');
+        }
+
+        // إخفاء جميع الشاشات
+        function hideAllScreens() {
+            elements.welcomeScreen.classList.add('hidden');
+            elements.loginForm.classList.add('hidden');
+            elements.registerForm.classList.add('hidden');
+            elements.studentDashboard.classList.add('hidden');
+            elements.adminDashboard.classList.add('hidden');
+            elements.lessonView.classList.add('hidden');
+            elements.supportModal.classList.add('hidden');
+        }
+
+        // تسجيل الدخول
+        function loginUser(e) {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+            
+            // إخفاء رسائل الخطأ
+            hideError('phoneLoginError');
+            hideError('passwordLoginError');
+            
+            // تسجيل دخول المشرف
+            if (phone === 'admin' && password === 'admin123') {
+                appData.currentUser = { type: 'admin', phone: 'admin' };
+                showAdminDashboard();
+                return;
+            }
+            
+            // البحث عن الطالب
+            const student = appData.students.find(s => s.phone === phone);
+            
+            if (!student) {
+                showError('phoneLoginError', 'رقم الهاتف غير مسجل');
+                return;
+            }
+            
+            if (student.password !== password) {
+                showError('passwordLoginError', 'كلمة المرور غير صحيحة');
+                return;
+            }
+            
+            appData.currentUser = { type: 'student', phone: phone, id: student.id };
+            showStudentDashboard();
+        }
+
+        // تسجيل مستخدم جديد
+        function registerUser(e) {
+            e.preventDefault();
+            const phone = document.getElementById('regPhone').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const parentPhone = document.getElementById('parentPhone').value;
+            const studyYear = document.getElementById('studyYear').value;
+            const governorate = document.getElementById('governorate').value;
+            const school = document.getElementById('school').value;
+            
+            // إخفاء رسائل الخطأ
+            hideError('phoneError');
+            hideError('parentPhoneError');
+            hideError('passwordError');
+            hideError('confirmPasswordError');
+            
+            // التحقق من عدم تكرار رقم الهاتف
+            if (appData.students.some(s => s.phone === phone)) {
+                showError('phoneError', 'رقم الهاتف مسجل مسبقاً');
+                return;
+            }
+            
+            // التحقق من عدم تكرار رقم ولي الأمر
+            if (appData.students.some(s => s.parentPhone === parentPhone)) {
+                showError('parentPhoneError', 'رقم ولي الأمر مسجل مسبقاً');
+                return;
+            }
+            
+            // التحقق من قوة كلمة المرور
+            if (password.length < 8) {
+                showError('passwordError', 'كلمة المرور يجب أن تكون 8 أحرف/أرقام على الأقل');
+                return;
+            }
+            
+            // التحقق من تطابق كلمتي المرور
+            if (password !== confirmPassword) {
+                showError('confirmPasswordError', 'كلمات المرور غير متطابقة');
+                return;
+            }
+            
+            // إنشاء حساب جديد
+            const newStudent = {
+                id: appData.students.length + 1,
+                phone: phone,
+                parentPhone: parentPhone,
+                studyYear: studyYear,
+                governorate: governorate,
+                school: school,
+                openedLessons: 0,
+                password: password
+            };
+            
+            appData.students.push(newStudent);
+            appData.currentUser = { type: 'student', phone: phone, id: newStudent.id };
+            
+            // حفظ البيانات
+            saveData();
+            
+            showStudentDashboard();
+            updateStatistics();
+            renderStudentsTable();
+        }
+
+        // إضافة مستخدم جديد من قبل المشرف
+        function addUser(e) {
+            e.preventDefault();
+            const phone = document.getElementById('newUserPhone').value;
+            const parentPhone = document.getElementById('newUserParentPhone').value;
+            const studyYear = document.getElementById('newUserStudyYear').value;
+            const governorate = document.getElementById('newUserGovernorate').value;
+            const school = document.getElementById('newUserSchool').value;
+            const password = document.getElementById('newUserPassword').value;
+            
+            // التحقق من عدم تكرار رقم الهاتف
+            if (appData.students.some(s => s.phone === phone)) {
+                alert('رقم الهاتف مسجل مسبقاً');
+                return;
+            }
+            
+            // التحقق من عدم تكرار رقم ولي الأمر
+            if (appData.students.some(s => s.parentPhone === parentPhone)) {
+                alert('رقم ولي الأمر مسجل مسبقاً');
+                return;
+            }
+            
+            // إنشاء حساب جديد
+            const newStudent = {
+                id: appData.students.length + 1,
+                phone: phone,
+                parentPhone: parentPhone,
+                studyYear: studyYear,
+                governorate: governorate,
+                school: school,
+                openedLessons: 0,
+                password: password
+            };
+            
+            appData.students.push(newStudent);
+            
+            // حفظ البيانات
+            saveData();
+            
+            // تحديث الإحصائيات والجدول
+            updateStatistics();
+            renderStudentsTable();
+            
+            // إعادة تعيين النموذج
+            document.getElementById('addUserForm').reset();
+            
+            alert('تم إضافة المستخدم بنجاح');
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            appData.currentUser = null;
+            hideAllScreens();
+            elements.welcomeScreen.classList.remove('hidden');
+        }
+
+        // عرض لوحة تحكم الطالب
+        function showStudentDashboard() {
+            hideAllScreens();
+            elements.studentDashboard.classList.remove('hidden');
+            renderStudentLessons();
+            renderAllLessons();
+        }
+
+        // عرض لوحة تحكم المشرف
+        function showAdminDashboard() {
+            hideAllScreens();
+            elements.adminDashboard.classList.remove('hidden');
+        }
+
+        // عرض نافذة الدعم الفني
+        function showSupportModal() {
+            elements.supportModal.classList.remove('hidden');
+        }
+
+        // إخفاء نافذة الدعم الفني
+        function hideSupportModal() {
+            elements.supportModal.classList.add('hidden');
+        }
+
+        // فتح حصة باستخدام الكود
+        function openLessonWithCode() {
+            const code = elements.lessonCode.value.trim().toUpperCase();
+            
+            if (!code) {
+                alert('يرجى إدخال كود الحصة');
+                return;
+            }
+            
+            // البحث عن الكود في الأكواد المتاحة
+            const codeInfo = appData.availableCodes.find(c => c.code === code && !c.used);
+            
+            if (!codeInfo) {
+                alert('كود غير صحيح أو مستخدم مسبقاً');
+                return;
+            }
+            
+            // البحث عن الحصة المرتبطة بالكود
+            const lesson = appData.lessons.find(l => l.id === codeInfo.lessonId);
+            
+            if (!lesson) {
+                alert('الحصة المرتبطة بهذا الكود غير موجودة');
+                return;
+            }
+            
+            // إضافة الحصة للطالب إذا لم تكن مضافة مسبقاً
+            if (!appData.studentLessons.some(sl => sl.id === lesson.id)) {
+                appData.studentLessons.push(lesson);
+                
+                // تحديث إحصائيات الطالب
+                const student = appData.students.find(s => s.id === appData.currentUser.id);
+                if (student) {
+                    student.openedLessons++;
+                }
+            }
+            
+            // تعليم الكود كمستخدم
+            codeInfo.used = true;
+            
+            // عرض الحصة
+            showLesson(lesson);
+            
+            // تحديث قائمة الحصص
+            renderStudentLessons();
+            renderAllLessons();
+            
+            // تحديث الإحصائيات
+            updateStatistics();
+            renderStudentsTable();
+            
+            // حفظ البيانات
+            saveData();
+            
+            // مسح حقل الإدخال
+            elements.lessonCode.value = '';
+        }
+
+        // عرض الحصة
+        function showLesson(lesson) {
+            elements.lessonViewTitle.textContent = lesson.title;
+            
+            // إخفاء جميع المشغلات أولاً
+            elements.youtubePlayer.classList.add('hidden');
+            elements.videoPlayer.classList.add('hidden');
+            elements.audioPlayer.classList.add('hidden');
+            elements.pdfViewer.classList.add('hidden');
+            
+            if (lesson.type === 'youtube') {
+                elements.youtubePlayer.classList.remove('hidden');
+                elements.youtubePlayer.innerHTML = `
+                    <div class="aspect-w-16 aspect-h-9">
+                        <iframe 
+                            width="100%" 
+                            height="400" 
+                            src="https://www.youtube.com/embed/${lesson.content}" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                `;
+            } else if (lesson.type === 'video') {
+                elements.videoPlayer.classList.remove('hidden');
+                elements.videoPlayer.innerHTML = `
+                    <video controls width="100%" height="400" class="video-player">
+                        <source src="${lesson.content}" type="video/mp4">
+                        متصفحك لا يدعم تشغيل الفيديو. يرجى استخدام متصفح حديث.
+                    </video>
+                `;
+            } else if (lesson.type === 'audio') {
+                elements.audioPlayer.classList.remove('hidden');
+                elements.audioPlayer.innerHTML = `
+                    <div class="text-center p-4 bg-gray-100 rounded-lg">
+                        <h4 class="text-lg font-bold mb-4">${lesson.title}</h4>
+                        <audio controls class="audio-player w-full">
+                            <source src="${lesson.content}" type="audio/mpeg">
+                            متصفحك لا يدعم تشغيل الصوت. يرجى استخدام متصفح حديث.
+                        </audio>
+                    </div>
+                `;
+            } else if (lesson.type === 'pdf') {
+                elements.pdfViewer.classList.remove('hidden');
+                renderPDF(lesson.content);
+            }
+            
+            elements.lessonView.classList.remove('hidden');
+        }
+
+        // عرض ملف PDF باستخدام PDF.js
+        function renderPDF(url) {
+            elements.pdfViewer.innerHTML = `
+                <div class="pdf-container">
+                    <div class="pdf-controls">
+                        <button id="prevPage">السابق</button>
+                        <span id="pageNum">الصفحة: 1</span>
+                        <button id="nextPage">التالي</button>
+                    </div>
+                    <canvas id="pdfCanvas" class="pdf-canvas"></canvas>
+                </div>
+            `;
+            
+            // إعادة تعيين المتغيرات
+            pdfDoc = null;
+            pageNum = 1;
+            pageRendering = false;
+            pageNumPending = null;
+            
+            // تحميل وعرض PDF
+            pdfjsLib.getDocument(url).promise.then(function(pdfDoc_) {
+                pdfDoc = pdfDoc_;
+                document.getElementById('pageNum').textContent = `الصفحة: ${pageNum} من ${pdfDoc.numPages}`;
+                
+                // عرض الصفحة الأولى
+                renderPage(pageNum);
+                
+                // إضافة مستمعي الأحداث للأزرار
+                document.getElementById('prevPage').addEventListener('click', onPrevPage);
+                document.getElementById('nextPage').addEventListener('click', onNextPage);
+            }).catch(function(error) {
+                elements.pdfViewer.innerHTML = `<div class="text-center p-8 text-red-500">خطأ في تحميل ملف PDF: ${error.message}</div>`;
+            });
+        }
+
+        // عرض صفحة PDF
+        function renderPage(num) {
+            pageRendering = true;
+            
+            pdfDoc.getPage(num).then(function(page) {
+                const viewport = page.getViewport({ scale: scale });
+                const canvas = document.getElementById('pdfCanvas');
+                const ctx = canvas.getContext('2d');
+                
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                
+                const renderContext = {
+                    canvasContext: ctx,
+                    viewport: viewport
+                };
+                
+                const renderTask = page.render(renderContext);
+                
+                renderTask.promise.then(function() {
+                    pageRendering = false;
+                    
+                    if (pageNumPending !== null) {
+                        renderPage(pageNumPending);
+                        pageNumPending = null;
+                    }
+                });
+            });
+            
+            document.getElementById('pageNum').textContent = `الصفحة: ${num} من ${pdfDoc.numPages}`;
+        }
+
+        // الانتقال للصفحة التالية
+        function onNextPage() {
+            if (pageNum >= pdfDoc.numPages) {
+                return;
+            }
+            pageNum++;
+            queueRenderPage(pageNum);
+        }
+
+        // الانتقال للصفحة السابقة
+        function onPrevPage() {
+            if (pageNum <= 1) {
+                return;
+            }
+            pageNum--;
+            queueRenderPage(pageNum);
+        }
+
+        // إضافة الصفحة للقائمة الانتظار للعرض
+        function queueRenderPage(num) {
+            if (pageRendering) {
+                pageNumPending = num;
+            } else {
+                renderPage(num);
+            }
+        }
+
+        // إخفاء نافذة الحصة
+        function hideLessonView() {
+            elements.lessonView.classList.add('hidden');
+        }
+
+        // عرض الحصص للطالب
+        function renderStudentLessons() {
+            elements.studentLessons.innerHTML = '';
+            
+            if (appData.studentLessons.length === 0) {
+                elements.studentLessons.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 text-6xl mb-4">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد حصص مفتوحة</h3>
+                        <p class="text-gray-500">استخدم كود الحصة لفتح حصص جديدة</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            appData.studentLessons.forEach(lesson => {
+                const lessonElement = document.createElement('div');
+                lessonElement.className = 'lesson-card bg-white rounded-xl shadow-md overflow-hidden';
+                lessonElement.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">${lesson.title}</h4>
+                            <div class="flex flex-col items-end">
+                                <span class="bg-indigo-100 text-indigo-600 text-xs font-medium px-2 py-1 rounded mb-1">${getLessonTypeText(lesson.type)}</span>
+                                ${lesson.isFree ? '<span class="free-badge text-white text-xs font-medium px-2 py-1 rounded">مجاني</span>' : '<span class="paid-badge text-white text-xs font-medium px-2 py-1 rounded">مدفوع</span>'}
+                            </div>
+                        </div>
+                        <button class="view-lesson-btn w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 rounded-lg font-medium transition-colors" data-id="${lesson.id}">
+                            <i class="fas fa-play-circle mr-2"></i>عرض الحصة
+                        </button>
+                    </div>
+                `;
+                elements.studentLessons.appendChild(lessonElement);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار عرض الحصص
+            document.querySelectorAll('.view-lesson-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.studentLessons.find(l => l.id === lessonId);
+                    if (lesson) showLesson(lesson);
+                });
+            });
+        }
+
+        // عرض جميع الحصص المتاحة للطالب
+        function renderAllLessons() {
+            elements.allLessons.innerHTML = '';
+            
+            const filteredLessons = appData.lessons.filter(lesson => {
+                // إذا كان الطالب مسجل في صف معين، يتم عرض الحصص الموجهة لهذا الصف أو للجميع
+                if (appData.currentUser && appData.currentUser.id) {
+                    const student = appData.students.find(s => s.id === appData.currentUser.id);
+                    if (student && lesson.targetYear !== 'all' && lesson.targetYear !== student.studyYear) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+            
+            if (filteredLessons.length === 0) {
+                elements.allLessons.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 text-6xl mb-4">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد حصص متاحة</h3>
+                        <p class="text-gray-500">سيتم إضافة حصص جديدة قريباً</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredLessons.forEach(lesson => {
+                const isOpened = appData.studentLessons.some(sl => sl.id === lesson.id);
+                const lessonElement = document.createElement('div');
+                lessonElement.className = 'lesson-card bg-white rounded-xl shadow-md overflow-hidden';
+                lessonElement.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">${lesson.title}</h4>
+                            <div class="flex flex-col items-end">
+                                <span class="bg-indigo-100 text-indigo-600 text-xs font-medium px-2 py-1 rounded mb-1">${getLessonTypeText(lesson.type)}</span>
+                                ${lesson.isFree ? '<span class="free-badge text-white text-xs font-medium px-2 py-1 rounded">مجاني</span>' : '<span class="paid-badge text-white text-xs font-medium px-2 py-1 rounded">مدفوع</span>'}
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-4">
+                            <span class="font-medium">التصنيف: </span>${lesson.category === 'course' ? 'كورس' : 'سنوي'}
+                        </div>
+                        ${isOpened ? 
+                            `<button class="view-lesson-all-btn w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 rounded-lg font-medium transition-colors" data-id="${lesson.id}">
+                                <i class="fas fa-play-circle mr-2"></i>عرض الحصة
+                            </button>` :
+                            (lesson.isFree ? 
+                                `<button class="open-free-lesson-btn w-full bg-green-50 hover:bg-green-100 text-green-600 py-2 rounded-lg font-medium transition-colors" data-id="${lesson.id}">
+                                    <i class="fas fa-lock-open mr-2"></i>فتح مجاناً
+                                </button>` :
+                                `<div class="text-center text-gray-500 text-sm">
+                                    تحتاج كود لفتح هذه الحصة
+                                </div>`
+                            )
+                        }
+                    </div>
+                `;
+                elements.allLessons.appendChild(lessonElement);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار عرض الحصص
+            document.querySelectorAll('.view-lesson-all-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.lessons.find(l => l.id === lessonId);
+                    if (lesson) showLesson(lesson);
+                });
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار فتح الحصص المجانية
+            document.querySelectorAll('.open-free-lesson-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.lessons.find(l => l.id === lessonId);
+                    
+                    if (lesson && lesson.isFree) {
+                        // إضافة الحصة للطالب إذا لم تكن مضافة مسبقاً
+                        if (!appData.studentLessons.some(sl => sl.id === lesson.id)) {
+                            appData.studentLessons.push(lesson);
+                            
+                            // تحديث إحصائيات الطالب
+                            const student = appData.students.find(s => s.id === appData.currentUser.id);
+                            if (student) {
+                                student.openedLessons++;
+                            }
+                        }
+                        
+                        // تحديث القوائم
+                        renderStudentLessons();
+                        renderAllLessons();
+                        
+                        // تحديث الإحصائيات
+                        updateStatistics();
+                        renderStudentsTable();
+                        
+                        // حفظ البيانات
+                        saveData();
+                        
+                        // عرض الحصة
+                        showLesson(lesson);
+                    }
+                });
+            });
+        }
+
+        // البحث عن الحصص
+        function performSearch() {
+            const searchTerm = elements.searchInput.value.trim().toLowerCase();
+            
+            if (!searchTerm) {
+                renderAllLessons();
+                return;
+            }
+            
+            const filteredLessons = appData.lessons.filter(lesson => {
+                return lesson.title.toLowerCase().includes(searchTerm);
+            });
+            
+            elements.allLessons.innerHTML = '';
+            
+            if (filteredLessons.length === 0) {
+                elements.allLessons.innerHTML = `
+                    <div class="col-span-full text-center py-12">
+                        <div class="text-gray-400 text-6xl mb-4">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد نتائج</h3>
+                        <p class="text-gray-500">لم نتمكن من العثور على حصص تطابق بحثك</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredLessons.forEach(lesson => {
+                const isOpened = appData.studentLessons.some(sl => sl.id === lesson.id);
+                const lessonElement = document.createElement('div');
+                lessonElement.className = 'lesson-card bg-white rounded-xl shadow-md overflow-hidden';
+                lessonElement.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">${lesson.title}</h4>
+                            <div class="flex flex-col items-end">
+                                <span class="bg-indigo-100 text-indigo-600 text-xs font-medium px-2 py-1 rounded mb-1">${getLessonTypeText(lesson.type)}</span>
+                                ${lesson.isFree ? '<span class="free-badge text-white text-xs font-medium px-2 py-1 rounded">مجاني</span>' : '<span class="paid-badge text-white text-xs font-medium px-2 py-1 rounded">مدفوع</span>'}
+                            </div>
+                        </div>
+                        ${isOpened ? 
+                            `<button class="view-lesson-all-btn w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 rounded-lg font-medium transition-colors" data-id="${lesson.id}">
+                                <i class="fas fa-play-circle mr-2"></i>عرض الحصة
+                            </button>` :
+                            (lesson.isFree ? 
+                                `<button class="open-free-lesson-btn w-full bg-green-50 hover:bg-green-100 text-green-600 py-2 rounded-lg font-medium transition-colors" data-id="${lesson.id}">
+                                    <i class="fas fa-lock-open mr-2"></i>فتح مجاناً
+                                </button>` :
+                                `<div class="text-center text-gray-500 text-sm">
+                                    تحتاج كود لفتح هذه الحصة
+                                </div>`
+                            )
+                        }
+                    </div>
+                `;
+                elements.allLessons.appendChild(lessonElement);
+            });
+            
+            // إضافة مستمعي الأحداث للأزرار
+            document.querySelectorAll('.view-lesson-all-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.lessons.find(l => l.id === lessonId);
+                    if (lesson) showLesson(lesson);
+                });
+            });
+            
+            document.querySelectorAll('.open-free-lesson-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.lessons.find(l => l.id === lessonId);
+                    
+                    if (lesson && lesson.isFree) {
+                        if (!appData.studentLessons.some(sl => sl.id === lesson.id)) {
+                            appData.studentLessons.push(lesson);
+                            
+                            const student = appData.students.find(s => s.id === appData.currentUser.id);
+                            if (student) {
+                                student.openedLessons++;
+                            }
+                        }
+                        
+                        renderStudentLessons();
+                        renderAllLessons();
+                        updateStatistics();
+                        renderStudentsTable();
+                        saveData();
+                        showLesson(lesson);
+                    }
+                });
+            });
+        }
+
+        // الحصول على نص نوع المحتوى
+        function getLessonTypeText(type) {
+            const types = {
+                'youtube': 'يوتيوب',
+                'video': 'فيديو',
+                'audio': 'صوت',
+                'pdf': 'PDF'
+            };
+            return types[type] || type;
+        }
+
+        // تبديل حقول نوع المحتوى في لوحة المشرف
+        function toggleLessonFields() {
+            const type = elements.lessonType.value;
+            
+            // إخفاء جميع الحقول أولاً
+            elements.youtubeUrlField.style.display = 'none';
+            elements.videoFileField.style.display = 'none';
+            elements.audioFileField.style.display = 'none';
+            elements.pdfFileField.style.display = 'none';
+            
+            if (type === 'youtube') {
+                elements.youtubeUrlField.style.display = 'block';
+            } else if (type === 'video') {
+                elements.videoFileField.style.display = 'block';
+            } else if (type === 'audio') {
+                elements.audioFileField.style.display = 'block';
+            } else if (type === 'pdf') {
+                elements.pdfFileField.style.display = 'block';
+            }
+        }
+
+        // إضافة حصة جديدة
+        function addLesson(e) {
+            e.preventDefault();
+            const title = document.getElementById('lessonTitle').value;
+            const type = document.getElementById('lessonType').value;
+            const category = document.getElementById('lessonCategory').value;
+            const targetYear = document.getElementById('targetYear').value;
+            const isFree = document.getElementById('isFree').checked;
+            
+            if (!title || !type || !category) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            let content = '';
+            if (type === 'youtube') {
+                content = document.getElementById('youtubeUrl').value;
+                if (!content) {
+                    alert('يرجى إدخال رابط اليوتيوب');
+                    return;
+                }
+                // استخراج كود الفيديو من رابط اليوتيوب
+                const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+                const match = content.match(youtubeRegex);
+                if (match && match[1]) {
+                    content = match[1]; // حفظ كود الفيديو فقط
+                } else {
+                    alert('رابط اليوتيوب غير صحيح');
+                    return;
+                }
+            } else if (type === 'video') {
+                const fileInput = document.getElementById('videoFile');
+                if (!fileInput.files.length) {
+                    alert('يرجى اختيار ملف فيديو');
+                    return;
+                }
+                // في تطبيق حقيقي، هنا سيتم رفع الملف إلى الخادم
+                content = 'https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4';
+            } else if (type === 'audio') {
+                const fileInput = document.getElementById('audioFile');
+                if (!fileInput.files.length) {
+                    alert('يرجى اختيار ملف صوتي');
+                    return;
+                }
+                // في تطبيق حقيقي، هنا سيتم رفع الملف إلى الخادم
+                content = 'https://sample-videos.com/zip/10/mp3/SampleAudio_0.4mb.mp3';
+            } else if (type === 'pdf') {
+                const fileInput = document.getElementById('pdfFile');
+                if (!fileInput.files.length) {
+                    alert('يرجى اختيار ملف PDF');
+                    return;
+                }
+                // في تطبيق حقيقي، هنا سيتم رفع الملف إلى الخادم
+                content = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+            }
+            
+            // إنشاء حصة جديدة
+            const newLesson = {
+                id: appData.lessons.length + 1,
+                title: title,
+                type: type,
+                content: content,
+                isFree: isFree,
+                category: category,
+                targetYear: targetYear,
+                codes: []
+            };
+            
+            appData.lessons.push(newLesson);
+            
+            // تحديث القوائم
+            renderLessonsForAdmin();
+            updateLessonSelect();
+            
+            // إعادة تعيين النموذج
+            document.getElementById('addLessonForm').reset();
+            elements.youtubeUrlField.style.display = 'none';
+            elements.videoFileField.style.display = 'none';
+            elements.audioFileField.style.display = 'none';
+            elements.pdfFileField.style.display = 'none';
+            
+            // حفظ البيانات
+            saveData();
+            
+            // تحديث الإحصائيات
+            updateStatistics();
+            
+            alert('تم إضافة الحصة بنجاح');
+        }
+
+        // توليد كود جديد
+        function generateCode(e) {
+            e.preventDefault();
+            const lessonId = parseInt(elements.lessonSelect.value);
+            const customCode = document.getElementById('customCode').value.trim().toUpperCase();
+            
+            if (!lessonId) {
+                alert('يرجى اختيار الحصة');
+                return;
+            }
+            
+            let newCode;
+            if (customCode) {
+                if (customCode.length !== 15) {
+                    alert('الكود المخصص يجب أن يكون مكون من 15 حرف/رقم');
+                    return;
+                }
+                
+                // التحقق من عدم تكرار الكود
+                if (appData.availableCodes.some(c => c.code === customCode)) {
+                    alert('هذا الكود مستخدم مسبقاً، يرجى اختيار كود آخر');
+                    return;
+                }
+                
+                newCode = customCode;
+            } else {
+                // توليد كود عشوائي
+                newCode = generateRandomCode(15);
+            }
+            
+            // إضافة الكود الجديد
+            appData.availableCodes.push({
+                code: newCode,
+                lessonId: lessonId,
+                used: false
+            });
+            
+            // تحديث القائمة
+            renderAvailableCodes();
+            
+            // إعادة تعيين النموذج
+            document.getElementById('customCode').value = '';
+            
+            // حفظ البيانات
+            saveData();
+            
+            // تحديث الإحصائيات
+            updateStatistics();
+            
+            alert(`تم توليد الكود بنجاح: ${newCode}`);
+        }
+
+        // توليد كود عشوائي
+        function generateRandomCode(length) {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // عرض الأكواد المتاحة
+        function renderAvailableCodes() {
+            elements.availableCodes.innerHTML = '';
+            
+            if (appData.availableCodes.length === 0) {
+                elements.availableCodes.innerHTML = '<p class="text-gray-500 text-center">لا توجد أكواد متاحة</p>';
+                return;
+            }
+            
+            appData.availableCodes.forEach(codeInfo => {
+                const lesson = appData.lessons.find(l => l.id === codeInfo.lessonId);
+                const lessonTitle = lesson ? lesson.title : 'حصة غير معروفة';
+                
+                const codeElement = document.createElement('div');
+                codeElement.className = `flex justify-between items-center p-3 rounded-lg ${codeInfo.used ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`;
+                codeElement.innerHTML = `
+                    <div>
+                        <span class="font-mono font-bold">${codeInfo.code}</span>
+                        <span class="text-xs block mt-1">${lessonTitle}</span>
+                    </div>
+                    <span class="text-xs font-medium">${codeInfo.used ? 'مستخدم' : 'متاح'}</span>
+                `;
+                elements.availableCodes.appendChild(codeElement);
+            });
+        }
+
+        // عرض الحصص للمشرف
+        function renderLessonsForAdmin() {
+            elements.adminLessons.innerHTML = '';
+            
+            appData.lessons.forEach(lesson => {
+                const lessonElement = document.createElement('div');
+                lessonElement.className = 'lesson-card bg-white rounded-xl shadow-md overflow-hidden';
+                lessonElement.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <h4 class="text-lg font-bold text-gray-800">${lesson.title}</h4>
+                            <div class="flex flex-col items-end">
+                                <span class="bg-indigo-100 text-indigo-600 text-xs font-medium px-2 py-1 rounded mb-1">${getLessonTypeText(lesson.type)}</span>
+                                ${lesson.isFree ? '<span class="free-badge text-white text-xs font-medium px-2 py-1 rounded">مجاني</span>' : '<span class="paid-badge text-white text-xs font-medium px-2 py-1 rounded">مدفوع</span>'}
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-4">
+                            <span class="font-medium">عدد الأكواد: </span>${lesson.codes.length}
+                        </div>
+                        <div class="text-sm text-gray-600 mb-4">
+                            <span class="font-medium">التصنيف: </span>${lesson.category === 'course' ? 'كورس' : 'سنوي'}
+                        </div>
+                        <div class="flex space-x-2 space-x-reverse">
+                            <button class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 py-2 rounded-lg font-medium text-sm transition-colors view-admin-lesson-btn" data-id="${lesson.id}">
+                                <i class="fas fa-eye mr-1"></i>عرض
+                            </button>
+                            <button class="flex-1 bg-green-50 hover:bg-green-100 text-green-600 py-2 rounded-lg font-medium text-sm transition-colors generate-code-btn" data-id="${lesson.id}">
+                                <i class="fas fa-key mr-1"></i>كود
+                            </button>
+                        </div>
+                    </div>
+                `;
+                elements.adminLessons.appendChild(lessonElement);
+            });
+            
+            // تحديث قائمة اختيار الحصص
+            updateLessonSelect();
+            
+            // إضافة مستمعي الأحداث للأزرار
+            document.querySelectorAll('.view-admin-lesson-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    const lesson = appData.lessons.find(l => l.id === lessonId);
+                    if (lesson) showLesson(lesson);
+                });
+            });
+            
+            document.querySelectorAll('.generate-code-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lessonId = parseInt(this.getAttribute('data-id'));
+                    elements.lessonSelect.value = lessonId;
+                    document.getElementById('generateCodeForm').scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+
+        // تحديث قائمة اختيار الحصص
+        function updateLessonSelect() {
+            elements.lessonSelect.innerHTML = '<option value="">اختر الحصة</option>';
+            
+            appData.lessons.forEach(lesson => {
+                const option = document.createElement('option');
+                option.value = lesson.id;
+                option.textContent = lesson.title;
+                elements.lessonSelect.appendChild(option);
+            });
+        }
+
+        // تحديث الإحصائيات
+        function updateStatistics() {
+            // إجمالي الطلاب
+            elements.totalStudents.textContent = appData.students.length;
+            
+            // إجمالي الحصص
+            elements.totalLessons.textContent = appData.lessons.length;
+            
+            // الأكواد المستخدمة
+            const usedCodesCount = appData.availableCodes.filter(code => code.used).length;
+            elements.usedCodes.textContent = usedCodesCount;
+            
+            // الحصص المفتوحة
+            const openedLessonsCount = appData.students.reduce((total, student) => total + student.openedLessons, 0);
+            elements.openedLessons.textContent = openedLessonsCount;
+        }
+
+        // عرض جدول الطلاب
+        function renderStudentsTable() {
+            elements.studentsTable.innerHTML = '';
+            
+            if (appData.students.length === 0) {
+                elements.studentsTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 text-center text-gray-500">لا توجد بيانات للطلاب</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            appData.students.forEach(student => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">طالب ${student.id}</td>
+                    <td class="py-3 px-4">${student.phone}</td>
+                    <td class="py-3 px-4">${student.studyYear}</td>
+                    <td class="py-3 px-4">${student.governorate}</td>
+                    <td class="py-3 px-4">${student.openedLessons}</td>
+                `;
+                elements.studentsTable.appendChild(row);
+            });
+        }
+
+        // عرض رسالة خطأ
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+
+        // إخفاء رسالة خطأ
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
